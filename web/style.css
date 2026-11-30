@@ -287,3 +287,8 @@ details > p {
 .panel + .panel {
   margin-top: 1rem;
 }
+@media (max-width: 560px) {
+  form label {
+    flex-basis: 100%;
+  }
+}
