@@ -1,40 +1,70 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
+import { brief, pct, profile, summary } from "./model.mjs";
+const el = (id) => document.getElementById(id);
+const cell = (tag, text) => {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  return n;
+};
+async function start() {
+  const response = await fetch("./data/catalogue.json");
+  if (!response.ok) throw Error();
+  const { records } = await response.json();
+  const lookup = new Map(records.map((r) => [r.code, r]));
+  const keys = ["tested", "below", "mid", "high", "above", "csv_n", "censored"];
+  function show() {
+    const pair = ["a", "b"].map((id) => lookup.get(el(id).value));
+    el("pair").textContent = pair.map(brief).join(" and ");
+    el("summary").textContent =
+      pair[0] === pair[1]
+        ? "Both selections refer to the same region. Choose another region to compare its survey results."
+        : summary(...pair);
+    const head = el("bands").querySelector("thead tr");
+    head.replaceChildren(
+      ...["Measurement", ...pair.map(brief)].map((v) => {
+        const c = cell("th", v);
+        c.scope = "col";
+        return c;
+      }),
+    );
+    el("bands")
+      .querySelectorAll("tbody tr")
+      .forEach((row, i) => {
+        const key = keys[i];
+        while (row.children.length > 1) row.lastElementChild.remove();
+        row.append(
+          ...pair.map((r) =>
+            cell(
+              "td",
+              ["tested", "csv_n", "censored"].includes(key)
+                ? r[key]
+                : pct(r[key]),
+            ),
+          ),
+        );
+      });
+    const links = el("profile-links");
+    links.replaceChildren();
+    for (const r of new Set(pair)) {
+      if (links.childNodes.length) links.append(" · ");
+      const a = cell("a", brief(r) + " survey profile");
+      a.href = profile(r);
+      links.append(a);
     }
+  }
+  const params = new URLSearchParams(location.search);
+  for (const id of ["a", "b"])
+    if (lookup.has(params.get(id))) el(id).value = params.get(id);
+  show();
+  el("compare-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    show();
+    const u = new URL(location.href);
+    u.search = new URLSearchParams({ a: el("a").value, b: el("b").value });
+    history.replaceState(null, "", u);
   });
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+start().catch(() => {
+  el("summary").append(
+    " The full comparison could not load. Browse the saved regional profiles below.",
+  );
+});

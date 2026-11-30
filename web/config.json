@@ -1,0 +1,46 @@
+{
+  "search_title": "Compare Canadian radon survey results by health region",
+  "directory_description": "Find raw percentages, participants and measurement-file counts for the historical health regions in Health Canada’s 2009–2011 home survey.",
+  "default": [
+    "5913",
+    "5921"
+  ],
+  "examples": [
+    [
+      "5913",
+      "5921"
+    ],
+    [
+      "6001",
+      "6101"
+    ],
+    [
+      "1111",
+      "6201"
+    ]
+  ],
+  "related": [
+    [
+      "Okanagan and Fraser East survey field note",
+      "https://coolcode.ca/field-notes/okanagan-fraser-east-radon-survey/"
+    ],
+    [
+      "Well Layers",
+      "https://coolcode.ca/welllayers/"
+    ]
+  ],
+  "sources": [
+    [
+      "Health Canada survey and Table 5",
+      "https://www.canada.ca/en/health-canada/services/environmental-workplace-health/reports-publications/radiation/cross-canada-survey-radon-concentrations-homes-final-report-health-canada-2012.html"
+    ],
+    [
+      "Open measurements and dictionary",
+      "https://open.canada.ca/data/en/dataset/b3bad1b0-32d4-4656-8a64-59b43900d482"
+    ],
+    [
+      "Health Canada home radon testing",
+      "https://www.canada.ca/en/health-canada/services/health-risks-safety/radiation/radon/testing-your-home.html"
+    ]
+  ]
+}

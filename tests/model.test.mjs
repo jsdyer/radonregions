@@ -1,21 +1,19 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { difference, profile, summary } from "../web/model.mjs";
+const { records } = JSON.parse(
+  readFileSync(new URL("../web/data/catalogue.json", import.meta.url)),
+);
+test("compares raw regional shares using percentage points", () => {
+  const a = records.find((x) => x.code === "5913"),
+    b = records.find((x) => x.code === "5921");
+  assert.equal(difference(a, b), 14.4);
+  assert.match(summary(a, b), /109 tested homes/);
+  assert.equal(profile(b), "results/fraser-east-5921/");
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test("all reported profiles have distinct usable paths", () => {
+  const urls = records.map(profile);
+  assert.equal(new Set(urls).size, records.length);
+  for (const url of urls) assert.match(url, /^results\/[a-z0-9-]+-\d{4}\/$/);
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
-});
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });

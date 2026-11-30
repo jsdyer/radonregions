@@ -1,7 +1,34 @@
-// Keep transformations separate from the DOM so they can be tested directly.
-export function cleanLines(text) {
-  if (typeof text !== 'string') throw new TypeError('Expected text');
-  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
-  const unique = [...new Set(lines)];
-  return { text: unique.join('\n'), count: unique.length, removed: lines.length - unique.length };
+export const brief = (region) =>
+  region.name.replace(/ Health Service Delivery Area$/, "");
+export const pct = (value) => value.toFixed(1) + "%";
+export function difference(a, b) {
+  return Math.round(Math.abs(a.above - b.above) * 10) / 10;
+}
+export function summary(a, b) {
+  return (
+    brief(a) +
+    " reported " +
+    pct(a.above) +
+    " of " +
+    a.tested +
+    " tested homes above 200 Bq/m³. In " +
+    brief(b) +
+    ", the figure was " +
+    pct(b.above) +
+    " of " +
+    b.tested +
+    ". The gap was " +
+    difference(a, b).toFixed(1) +
+    " percentage points."
+  );
+}
+export function profile(region) {
+  const slug = brief(region)
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\x00-\x7f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return "results/" + slug + "-" + region.code + "/";
 }

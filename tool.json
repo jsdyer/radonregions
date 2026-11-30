@@ -1,16 +1,32 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "radonregions",
+  "title": "Radon Regions",
+  "description": "Compare the 2009–2011 Health Canada home radon survey across historical health regions and see how many homes were tested.",
+  "category": "explorers",
+  "tags": [
+    "Canada",
+    "radon",
+    "health regions",
+    "housing",
+    "survey"
+  ],
+  "icon": "map",
+  "url": "/radonregions/",
+  "source": "https://github.com/jsdyer/radonregions",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Health Canada’s 2012 final report and open measurement file from the 2009–2011 Cross-Canada Survey of Radon Concentrations in Homes."
+  },
+  "result_directory": {
+    "path": "results/",
+    "title": "Radon survey results by Canadian health region"
+  },
+  "dataset": {
+    "title": "Cross-Canada Survey of Radon Concentrations in Homes",
+    "section": "sources",
+    "file": "data/catalogue.json",
+    "format": "JSON"
   }
 }
