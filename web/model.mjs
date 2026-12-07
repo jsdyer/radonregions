@@ -32,3 +32,13 @@ export function profile(region) {
     .replace(/^-|-$/g, "");
   return "results/" + slug + "-" + region.code + "/";
 }
+
+const normal = (s) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+export function ranked(records, names, {query, province, minimum, level}) {
+  const terms = normal(query).split(" ");
+  return records.filter(r => {
+    const text = normal([r.name, r.province, names.get(r.province), r.code].join(" "));
+    return (!province || r.province === province) && r.tested >= minimum &&
+      terms.every(word => text.includes(word));
+  }).sort((a,b) => b[level]-a[level] || a.name.localeCompare(b.name, "en-CA"));
+}

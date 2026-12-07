@@ -29,7 +29,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = api.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         try:
-            for width in (1280, 390):
+            for width in (1280, 390, 320):
                 page = browser.new_page(viewport={"width": width, "height": 844})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -39,6 +39,27 @@ def main():
                 expect(page.locator("#summary")).to_contain_text(
                     "14.4 percentage points"
                 )
+                chart = page.locator("#ranked li:visible")
+                expect(chart).to_have_count(5)
+                expect(chart.first).to_contain_text("Brandon")
+                page.locator("#more").click()
+                expect(chart).to_have_count(121)
+                page.select_option("#level", "high")
+                expect(chart.first).to_contain_text("16.5%")
+                page.select_option("#province", "ON")
+                page.fill("#find", "Durham")
+                expect(chart).to_have_count(1)
+                expect(chart).to_contain_text("95 homes")
+                page.fill("#minimum", "96")
+                expect(page.locator("#found")).to_contain_text("No matching")
+                page.fill("#minimum", "95")
+                chart.first.locator("button").click()
+                expect(page.locator("#a")).to_have_value("3530")
+                expect(page.locator("#samples")).to_contain_text("4.6% of residents")
+                assert "a=3530&b=5913#compare" in page.url
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.reload()
+                expect(page.locator("#a")).to_have_value("3530")
                 page.select_option("#a", "6001")
                 page.select_option("#b", "6101")
                 page.get_by_role("button", name="Compare regions").click()

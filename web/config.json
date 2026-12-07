@@ -1,5 +1,5 @@
 {
-  "search_title": "Compare Canadian radon survey results by health region",
+  "search_title": "Where did Canadian homes test high for radon?",
   "directory_description": "Find raw percentages, participants and measurement-file counts for the historical health regions in Health Canada’s 2009–2011 home survey.",
   "default": [
     "5913",
@@ -17,6 +17,14 @@
     [
       "1111",
       "6201"
+    ],
+    [
+      "4615",
+      "4660"
+    ],
+    [
+      "3530",
+      "3595"
     ]
   ],
   "related": [
@@ -31,7 +39,7 @@
   ],
   "sources": [
     [
-      "Health Canada survey and Table 5",
+      "Health Canada survey, Tables 3–5",
       "https://www.canada.ca/en/health-canada/services/environmental-workplace-health/reports-publications/radiation/cross-canada-survey-radon-concentrations-homes-final-report-health-canada-2012.html"
     ],
     [
@@ -41,6 +49,11 @@
     [
       "Health Canada home radon testing",
       "https://www.canada.ca/en/health-canada/services/health-risks-safety/radiation/radon/testing-your-home.html"
+    ],
+    [
+      "2024 Cross-Canada survey",
+      "https://crosscanadaradon.ca/survey/"
     ]
-  ]
+  ],
+  "visible_regions": 5
 }

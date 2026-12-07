@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build
 from profiles import make_pages, slug
-from refresh import collect
+from refresh import collect, weighted
 
 
 class RadonTests(unittest.TestCase):
@@ -31,6 +31,23 @@ class RadonTests(unittest.TestCase):
             page = (ROOT / "dist/results" / slug(r) / "index.html").read_text()
             self.assertIn('rel="canonical"', page)
             self.assertIn("CSV readings below 15", page)
+
+    def test_weighted_tables_are_separate_and_checked(self):
+        data = json.loads((ROOT / "web/data/catalogue.json").read_text())
+        people = data["people_above_200_pct"]
+        self.assertEqual(set(people), {r["province"] for r in data["records"]} | {"Canada"})
+        self.assertEqual((people["Canada"], people["BC"], people["NU"]), (6.9, 3.9, 0))
+        def grid(n, code):
+            extra = "<tr><th>Province</th></tr>" if n == 3 else ""
+            return (f"<table><caption>Table {n}: Population-Weighted</caption>{extra}"
+                    "<tr><th>% Above 200 Bq/m3</th></tr>"
+                    f"<tr><td>{code}</td><td>90</td><td>9</td><td>1</td><td>10</td></tr></table>")
+        report = grid(3, "AB") + grid(4, "Canada")
+        self.assertEqual(weighted(report, {"AB"}), {"AB":10, "Canada":10})
+        with self.assertRaises(ValueError):
+            weighted(report, {"AB","BC"})
+        with self.assertRaises(ValueError):
+            weighted(report.replace(">90<", ">50<"), {"AB"})
 
     def test_preserves_censored_result_and_rejects_unknown(self):
         table = (

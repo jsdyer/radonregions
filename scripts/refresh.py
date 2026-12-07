@@ -1,4 +1,4 @@
-"""Reproduce Table 5 and reconcile per-region counts with the public measurement CSV."""
+"""Reproduce Tables 3–5 and reconcile per-region counts with the public measurement CSV."""
 
 from collections import Counter
 import csv
@@ -117,6 +117,26 @@ def collect(report, measurements):
     )
 
 
+def weighted(report, provinces):
+    """Keep the reported population percentages separate from home samples."""
+    parser = Tables()
+    parser.feed(report)
+    values = {}
+    for number, skip in [(3, 2), (4, 1)]:
+        [table] = [t for t in parser.tables if t["caption"].startswith(f"Table {number}:")]
+        if "Population-Weighted" not in table["caption"] or table["rows"][skip-1][-1] != "% Above 200 Bq/m3":
+            raise ValueError("Weighted table changed")
+        for code, low, mid, high, above in table["rows"][skip:]:
+            value = float(above)
+            if (code in values or not 0 <= value <= 100 or abs(float(low)+value-100) > .11
+                    or abs(float(mid)+float(high)-value) > .21):
+                raise ValueError("Invalid population percentage")
+            values[code] = value
+    if set(values) != set(provinces) | {"Canada"}:
+        raise ValueError("Incomplete geographic coverage")
+    return values
+
+
 def fetch(url):
     with urlopen(
         Request(url, headers={"User-Agent": "CoolCode.ca Radon Regions"}), timeout=90
@@ -125,7 +145,9 @@ def fetch(url):
 
 
 def main():
-    data = collect(fetch(REPORT), fetch(CSV))
+    report = fetch(REPORT)
+    data = collect(report, fetch(CSV))
+    data["people_above_200_pct"] = weighted(report, {r["province"] for r in data["records"]})
     path = ROOT / "web/data/catalogue.json"
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
