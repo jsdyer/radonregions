@@ -34,11 +34,14 @@ export function profile(region) {
 }
 
 const normal = (s) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-export function ranked(records, names, {query, province, minimum, level}) {
+export function ranked(records, names, {query, province, minimum, level, order = "share"}) {
   const terms = normal(query).split(" ");
   return records.filter(r => {
     const text = normal([r.name, r.province, names.get(r.province), r.code].join(" "));
     return (!province || r.province === province) && r.tested >= minimum &&
       terms.every(word => text.includes(word));
-  }).sort((a,b) => b[level]-a[level] || a.name.localeCompare(b.name, "en-CA"));
+  }).sort((a,b) => {
+    const key = order==="size" ? "tested" : level;
+    return (order==="name" ? 0 : b[key]-a[key]) || a.name.localeCompare(b.name, "en-CA");
+  });
 }

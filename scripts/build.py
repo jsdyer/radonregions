@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
-from profiles import directory, homepage, make_pages, schema
+from profiles import directory, explorer, homepage, make_pages, schema
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,8 +47,13 @@ def build(root=ROOT):
             page = layout
             stamp = dict(
                 TITLE=esc(title),
+                BANNER='' if route else '<div class="strata"><div>',
+                END_BANNER='' if route else '</div></div>',
                 NAME=esc(tool["title"]),
                 DESCRIPTION=esc(description),
+                LEAD=esc(description) if route else
+                    f'Compare {len(pages)} historical regions in Health Canada’s 2009–2011 survey.',
+                EXPLORER='' if route else explorer(snapshot,config["visible_regions"]),
                 CONTENT=content,
                 PREFIX=prefix,
                 RELATED=related,
@@ -57,7 +62,7 @@ def build(root=ROOT):
                 ISSUE=esc(tool["id"]),
                 REPO=esc(tool["source"]),
                 SCRIPT=(
-                    '<script type="module" src="./app.mjs"></script>'
+                    '<link rel="stylesheet" href="./survey.css"><script type="module" src="./app.mjs?v=strata"></script>'
                     if not route
                     else ""
                 ),

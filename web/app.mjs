@@ -1,4 +1,4 @@
-import { brief, pct, profile, summary, ranked } from "./model.mjs";
+import { brief, pct, profile, summary, ranked } from "./model.mjs?v=strata";
 const el = (id) => document.getElementById(id);
 const cell = (tag, text) => {
   const n = document.createElement(tag);
@@ -26,11 +26,18 @@ async function start() {
     const bar = cell("i","");
     bar.style.width = r.above+"%";
     track.append(bar);
+    const highTrack = cell("span","");
+    highTrack.className = "track high-track";
+    highTrack.setAttribute("aria-hidden","true");
+    const highBar = cell("i","");
+    highBar.style.width = r.high+"%";
+    highTrack.append(highBar);
     const context = cell("p",names.get(r.province)+" · "+pct(people[r.province])+
       " of residents were estimated to live in homes above 200 Bq/m³.");
     context.className = "weighted";
     card.append(cell("h3",brief(r)+" · "+r.province),value," above 200 Bq/m³",track,
-      cell("span",r.tested+" homes tested · "+pct(r.high)+" above 600 Bq/m³"),context);
+      cell("strong",pct(r.high))," above 600 Bq/m³",highTrack,
+      cell("span",r.tested+" homes tested"),context);
     return card;
   }
   function draw() {
@@ -40,7 +47,7 @@ async function start() {
     const invalid = !el("minimum").validity.valid;
     const matched = invalid ? [] : ranked(records,names,{
       query:el("find").value, province:el("province").value,
-      minimum:Number(el("minimum").value), level
+      minimum:Number(el("minimum").value), level, order:el("order").value
     });
     const shown = expanded ? matched : matched.slice(0,limit);
     el("found").textContent = invalid ? "Enter a whole number of homes, starting at zero." :
@@ -116,12 +123,19 @@ async function start() {
     if (location.href!==u.href) history.pushState(null,"",u);
     if (scroll) el("compare").focus();
   }
+  el("swap").addEventListener("click",()=>{
+    const first=el("a").value;
+    el("a").value=el("b").value;
+    el("b").value=first;
+    compare(false);
+  });
   el("compare-form").addEventListener("submit", e=>{e.preventDefault();compare(false);});
   for(const id of ["a","b"]) el(id).addEventListener("change",()=>compare(false));
   el("filters").addEventListener("input",()=>{expanded=false;draw();});
   el("reset").onclick=()=>{
     for(const id of ["find","province","minimum"]) el(id).value="";
     el("level").value="above";
+    el("order").value="share";
     expanded=false;
     draw();
     el("find").focus();

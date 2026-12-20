@@ -129,7 +129,8 @@ def explorer(data, limit):
 <label>Province or territory<select id="province"><option value="">All of Canada</option>{options}</select></label>
 <label>Show the share above<select id="level"><option value="above">200 Bq/m³</option><option value="high">600 Bq/m³</option></select></label>
 <label>Minimum homes tested<input type="number" min="0" step="1" id="minimum" placeholder="Any sample size"></label></div>
-<p class="context">Use 2007 region names. A town may belong to a larger region. <button type="button" id="reset">Reset filters</button></p></div>
+<div class="rank-control"><label>Order regions<select id="order"><option value="share">Highest share first</option><option value="size">Most homes tested</option><option value="name">Region name A–Z</option></select></label>
+<p class="context">Use 2007 region names. A town may belong to a larger region. <button type="button" id="reset">Reset filters</button></p></div></div>
 <p id="found" role="status">Share above 200 Bq/m³ · {min(limit,len(rows))} of {len(rows)} regions</p>
 <p class="context">Bars show 0–100% of tested homes in 2009–2011. A few homes can shift a small sample sharply. <span id="against" hidden></span></p>
 <ul class="ladder" id="ranked">{items}</ul>
@@ -205,11 +206,10 @@ def homepage(data, config, pages):
         f'<a href="?a={a}&amp;b={b}#compare">{escape(brief(records[a]))} and {escape(brief(records[b]))}</a>'
         for a, b in config["examples"]
     )
-    return f"""{explorer(data, config["visible_regions"])}
-<section id="compare" tabindex="-1"><h2>Compare two survey regions</h2>
+    return f"""<section id="compare" tabindex="-1"><h2>Compare two survey regions</h2>
 <noscript><p>This page shows a fixed example without JavaScript. <a href="results/">Open any regional profile</a> for its figures.</p></noscript>
-<form id="compare-form" hidden><label>First health region<select id="a" name="a">{options(a)}</select></label><label>Second health region<select id="b" name="b">{options(b)}</select></label><button type="submit">Compare regions</button></form>
-<p class="examples"><strong>Try a comparison</strong> {examples}</p><section class="panel"><h2 id="pair">{escape(brief(a))} and {escape(brief(b))}</h2><p role="status" id="summary">{escape(overview(a,b))}</p><div class="cards" id="samples">{sample(data,a)}{sample(data,b)}</div>
+<form id="compare-form" hidden><label>First health region<select id="a" name="a">{options(a)}</select></label><label>Second health region<select id="b" name="b">{options(b)}</select></label><button type="button" id="swap">Swap regions</button><button type="submit">Compare regions</button></form>
+<p class="examples"><a href="#regions">↑ Find another region</a> · <strong>Try a comparison</strong> {examples}</p><section class="panel"><h2 id="pair">{escape(brief(a))} and {escape(brief(b))}</h2><p role="status" id="summary">{escape(overview(a,b))}</p><div class="cards" id="samples">{sample(data,a)}{sample(data,b)}</div>
 <p class="context">Bars run from 0 to 100% of homes tested in 2009–2011. The province or territory figures underneath count people and use population weights. A zero in a sample cannot rule out a high reading at home.</p><div id="bands">{table([a,b])}</div><p id="profile-links"><a href="results/{slug(a)}/">{escape(brief(a))} survey profile</a> · <a href="results/{slug(b)}/">{escape(brief(b))} survey profile</a></p><p><a id="share" hidden href="?a={a['code']}&amp;b={b['code']}#compare">Link to this comparison</a> <a href="#regions">Choose another region from the chart</a></p></section></section>
 {guidance(data)}{method(data)}<p class="context">Search terms and filters stay in your browser. The comparison link contains the two historical region codes.</p>"""
 

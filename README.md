@@ -2,6 +2,8 @@
 
 [Compare Canadian home radon survey regions](https://coolcode.ca/radonregions/). Search and rank historical samples by the share above 200 or 600 Bq/m³. The comparison starts with Okanagan and Fraser East. Choose any two of the survey’s historical regions or use the province and territory directory to open a permanent result.
 
+Order matching historical regions by share, number of homes tested or name. The comparison shows both thresholds on the same 0–100% scale. Swap regions reverses the pair in the shareable link.
+
 <!-- coolcode:guide -->
 Find a historical region by name or code, filter out small samples and switch between readings above 200 and 600 Bq/m³. Compare two regions and see separate provincial estimates for residents. Even a zero in the survey leaves the level in your own home unknown.
 <!-- /coolcode:guide -->

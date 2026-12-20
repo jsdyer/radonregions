@@ -31,3 +31,13 @@ test("rankings switch thresholds, respect samples and keep genuine zeroes", () =
   const extra={...records[0],code:"9999",name:"New survey region"};
   assert.equal(ranked([...records,extra],names,{query:"New survey",minimum:0,level:"above"})[0],extra);
 });
+
+test("sample ranking and alphabetic order retain the same filtered regions", () => {
+  const input = { query:"", province:"ON", minimum:90, level:"high" };
+  const selection = records.filter(r=>r.province==="ON" && r.tested>=90);
+  const bySize = ranked(records,new Map(),{...input,order:"size"});
+  const byName = ranked(records,new Map(),{...input,order:"name"});
+  assert.equal(bySize[0].tested, Math.max(...selection.map(r=>r.tested)));
+  assert.deepEqual(byName.map(r=>r.name),selection.map(r=>r.name).sort((a,b)=>a.localeCompare(b,"en-CA")));
+  assert.deepEqual(new Set(bySize),new Set(byName));
+});
